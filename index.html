@@ -153,11 +153,15 @@ dialog::backdrop{background:#16182b80}
 #bolsa pre{white-space:pre-wrap;font:inherit;margin:0 0 24px;padding:16px 18px;background:#fff}
 #bolsa .b{width:100%;margin-bottom:12px}
 [hidden]{display:none!important}
+.cab .uno{margin-top:14px;max-width:34ch}
+#aviso{position:fixed;inset:84px 0 auto;margin:0 auto;width:max-content;max-width:calc(100vw - 40px);border:0;padding:14px 22px;background:var(--papel);color:var(--tinta);box-shadow:0 8px 30px #0003;text-align:center}
+#tot{font:400 24px/1.3 Marcellus,Optima,serif;margin-top:22px}#tot+p{margin:2px 0 20px}
 
 @media(max-width:820px){
  header{height:64px;grid-template-columns:1fr auto}header nav{display:none}
  .sala{height:auto;min-height:0;max-height:none}
- .perchero{position:relative;inset:auto;height:min(62svh,560px);--w:58vw}
+ .perchero{position:relative;inset:auto;height:calc(min(62svh,560px) + 110px);padding-bottom:110px;margin-bottom:-110px;--w:58vw}
+ .puesto img:first-child{transform:translate(16px,20px);filter:brightness(0) blur(18px);opacity:.36}
  .puesto.antes{opacity:1}
  .puesto span{top:88px;height:calc(100% - 118px)}.puesto u{top:81px}
  .luz::before{left:24%;width:32vw}.luz::after{left:66%;width:28vw}
@@ -200,7 +204,7 @@ dialog::backdrop{background:#16182b80}
 </section>
 
 <section class="todos" id="coleccion">
- <div class="cab"><h2 data-t="h2col">Siete bolsos wayuu, siete caracteres</h2><div class="fil" id="fil" data-a="fil" role="group" aria-label="Filtrar bolsos"></div></div>
+ <div class="cab"><div><h2 data-t="h2col">Siete bolsos wayuu, siete caracteres</h2><p class="uno" data-t="uno"></p></div><div class="fil" id="fil" data-a="fil" role="group" aria-label="Filtrar bolsos"></div></div>
  <div class="muro" id="muro"></div>
 </section>
 
@@ -233,8 +237,10 @@ dialog::backdrop{background:#16182b80}
  <h2 id="bt" data-t="sel">Mi selección</h2>
  <p id="vacia" data-t="vacia" style="margin-top:24px"></p>
  <ul id="lista"></ul>
- <div id="orden"><pre id="msj"></pre><p id="pronto" data-t="pronto" style="margin-bottom:20px"></p><a class="b" id="wa" data-t="wa" hidden>Enviar por WhatsApp</a><button class="b" id="copia"></button></div>
+ <div id="orden"><p id="tot"></p><p data-t="env"></p><pre id="msj"></pre><p id="pronto" data-t="pronto" style="margin-bottom:20px"></p><a class="b" id="wa" data-t="wa" hidden>Enviar por WhatsApp</a><button class="b" id="copia"></button></div>
 </dialog>
+
+<div id="aviso" popover="manual" role="status"></div>
 
 <script src="textos.js"></script>
 <script>
@@ -280,10 +286,11 @@ function pinta(){
 }
 function marca(){
  $('n').textContent=sel.length;
- $('guarda').textContent=sel.includes(B[act].n)?X.guardado:X.guardar;
- $('fg').textContent=sel.includes(B[fic].n)?X.quitarsel:X.guardarsel;
+ $('guarda').textContent=sel.includes(B[act].n)?X.quitarsel:X.guardar;
+ $('fg').textContent=sel.includes(B[fic].n)?X.quitarsel:X.guardar;
 }
-function cambia(n){sel=sel.includes(n)?sel.filter(x=>x!==n):[...sel,n];try{localStorage.setItem('siete',JSON.stringify(sel))}catch{}marca();bolsa()}
+function cambia(n){sel=sel.includes(n)?sel.filter(x=>x!==n):[...sel,n];try{localStorage.setItem('siete',JSON.stringify(sel))}catch{}marca();bolsa();avisa(n)}
+let reloj;function avisa(n){const a=$('aviso');a.textContent=(sel.includes(n)?X.puesto:X.sacado).replace('{b}',B.find(b=>b.n===n).t);try{a.hidePopover();a.showPopover()}catch{}clearTimeout(reloj);reloj=setTimeout(()=>{try{a.hidePopover()}catch{}},2600)}
 
 // Péndulo: cada bolso cuelga de su clavija, recibe el impulso del desplazamiento y una brisa muy leve
 const an=B.map(()=>0),ve=B.map(()=>0),sp=pu.map(p=>p.querySelector('span'));let vis=true,cuadro=0,ul=0;
@@ -315,7 +322,7 @@ $('muro').addEventListener('click',e=>{const l=e.target.closest('.lote');if(l)ab
 // Ficha con acercamiento
 const lu=$('lupa'),fi=$('fi');
 const lejos=()=>{lu.classList.remove('z');fi.style.transform='';$('ay').textContent=X.acerca};
-function abre(i){fic=(i+B.length)%B.length;const b=B[fic],d=$('ficha');lejos();fi.src=`img/p${b.n}.webp`;fi.alt=X.bolso+' '+b.t+'. '+b.d;$('fn').textContent=b.t;$('fd').textContent=b.h;$('fl').innerHTML=[...b.l,[X.precio,b.p]].map(([a,v])=>`<div><dt>${a}</dt><dd>${v}</dd></div>`).join('');marca();if(!d.open)d.showModal();d.scrollTop=0}
+function abre(i){fic=(i+B.length)%B.length;const b=B[fic],d=$('ficha');lejos();fi.src=`img/p${b.n}.webp`;fi.alt=X.bolso+' '+b.t+'. '+b.d;$('fn').textContent=b.t;$('fd').textContent=b.h;$('fl').innerHTML=[...b.l,X.edi,[X.precio,b.p]].map(([a,v])=>`<div><dt>${a}</dt><dd>${v}</dd></div>`).join('');marca();if(!d.open)d.showModal();d.scrollTop=0}
 const mira=e=>{const r=lu.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;fi.style.transform=`translate(${-x*r.width*1.2}px,${-y*r.height*1.2}px) scale(2.2)`};
 lu.addEventListener('click',e=>{if(lu.classList.contains('z'))return lejos();lu.classList.add('z');$('ay').textContent=X.aleja;mira(e)});
 lu.addEventListener('pointermove',e=>{if(lu.classList.contains('z'))mira(e)});
@@ -327,7 +334,7 @@ function bolsa(){
  const L=sel.map(n=>B.find(b=>b.n===n));
  $('vacia').hidden=!!L.length;$('orden').hidden=$('lista').hidden=!L.length;
  $('lista').innerHTML=L.map(b=>`<li><img src="img/m${b.n}.webp" alt=""><b>${b.t}<br><small>${b.p}</small></b><button class="t" data-n="${b.n}" aria-label="${X.quitar} ${b.t}">${X.quitar}</button></li>`).join('');
- const m=`${L.length>1?X.m2:X.m1} ${L.map(b=>b.t).join(', ')}. ${X.m3}`;
+ const T=EU(L.reduce((a,b)=>a+PRECIOS[b.n],0)),m=`${L.length>1?X.m2:X.m1}\n${L.map(b=>`• ${b.t}, ${b.p}`).join('\n')}\n\n${X.m3}`;$('tot').textContent=`${X.total}: ${T}`;
  $('msj').textContent=m;$('copia').textContent=X.copiar;$('pronto').hidden=!!WHATSAPP;
  if(WHATSAPP){$('wa').hidden=false;$('wa').href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(m)}`;$('copia').className='t'}
 }
